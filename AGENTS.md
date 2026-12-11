@@ -17,3 +17,5 @@ Motion graphics skills for coding agents. Install: `npx skills add iart-ai/motio
 More specialized packs (TikTok, ads, maps, Manim, WebGL, kinetic type, …) are listed in README.md; each installs with `npx skills add iart-ai/<pack>`.
 
 `skills/` is synced daily from the pack repos by `tools/sync-skills.mjs`; change a skill in its pack repo, not here.
+
+Skills made for this fork (not synced) are in `custom-skills/`: `custom-skills/creator-study` studies a creator account's top videos and turns the findings into changes for a video skill.
