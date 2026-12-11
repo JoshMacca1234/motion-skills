@@ -39,7 +39,7 @@ YouTube needs a JavaScript runtime for yt-dlp: the script uses Node automaticall
 python <skill-dir>/scripts/study.py run <account-link> --top 20
 ```
 
-- TikTok and YouTube usually work without logging in. Instagram and X need cookies from a browser where the user is logged in: add `--cookies-from-browser firefox` (on Windows, Chrome's cookie store is locked while Chrome is open, so prefer Firefox or Edge, or close Chrome first).
+- TikTok and YouTube usually work without logging in. Instagram and X need cookies from a browser where the user is logged in: add `--cookies-from-browser firefox` (Chrome on Windows does not work: its cookies are locked to Chrome by app-bound encryption. Use Firefox, a `cookies.txt` export with `--cookies`, or pasted links). Without a login, `--urls` still works for Instagram: yt-dlp usually downloads single public reels.
 - If ranking fails, ask the user for the links (or copy them from the profile page in the browser), put one per line in `links.txt`, and run `study.py run --urls links.txt --name <handle>`.
 - For long-form YouTube instead of Shorts add `--tab videos`.
 - The run resumes: rerun the same command after a failure and finished videos are skipped. Stages can also run alone: `rank`, `fetch <study-dir>`, `analyse <study-dir>`, `summarise <study-dir>`.

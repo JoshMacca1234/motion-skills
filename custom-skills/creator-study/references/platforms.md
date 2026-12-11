@@ -7,7 +7,7 @@ Checked December 2026 against yt-dlp 2026.12.06 and gallery-dl 1.32.22. Platform
 | TikTok | yt-dlp `tiktok:user` | yt-dlp | Usually no; sometimes blocked without cookies | Yes, in the listing |
 | YouTube Shorts | yt-dlp channel `/shorts` tab | yt-dlp (needs Deno or Node) | No | Yes, rounded ("1.2M") |
 | YouTube long-form | `--tab videos` | yt-dlp | No | Yes |
-| Instagram Reels | gallery-dl `/<user>/reels/` (yt-dlp's Instagram profile extractor is marked broken) | gallery-dl | Yes: `--cookies-from-browser` | Often hidden; ranks by likes then |
+| Instagram Reels | gallery-dl `/<user>/reels/` (yt-dlp's Instagram profile extractor is marked broken) | yt-dlp first (single public reels often work without login), then gallery-dl | Yes: `--cookies-from-browser` | Often hidden; ranks by likes then |
 | X | gallery-dl `/<user>/media` | gallery-dl | Yes: `--cookies-from-browser` | Yes when X returns them |
 
 If an account can't be listed, the fallback always works: collect the video links by hand (from the profile, sorted by Popular where the platform offers it) into `links.txt` and run `--urls links.txt`.
@@ -27,3 +27,7 @@ None of these platforms allow downloading through tools other than their own but
 - TikTok "Unable to extract": update yt-dlp; if it persists, use `--cookies-from-browser`.
 - YouTube "Sign in to confirm you're not a bot": wait, or pass cookies; do not loop retries.
 - Chrome cookies on Windows fail with "Could not copy Chrome cookie database": close Chrome, or use Firefox/Edge.
+
+## Chrome cookies on Windows
+
+Since Chrome 127, Chrome on Windows protects its cookies with app-bound encryption, so `--cookies-from-browser chrome` fails in yt-dlp and gallery-dl. Do not try to get around it. Use one of these instead: log in to the platform in Firefox (`--cookies-from-browser firefox`); export a `cookies.txt` for that one site with a browser extension and pass `--cookies cookies.txt` (keep the file private, it is a login); or skip the login and study pasted links with `--urls`.

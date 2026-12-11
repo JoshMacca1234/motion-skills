@@ -296,23 +296,31 @@ def cmd_fetch(args) -> None:
         d.mkdir(parents=True, exist_ok=True)
         if find_video(d):
             continue
-        log(f"downloading #{v['rank']} ({fmt_count(v.get('views'))} {ranked['rank_metric']}) {v['url']}")
+        log(f"downloading #{v['rank']} ({fmt_count(v.get(ranked['rank_metric']))} {ranked['rank_metric']}) {v['url']}")
+        ytdlp = module_cmd("yt_dlp") + [
+            "-f", f"bv*[height<={args.max_height}]+ba/b[height<={args.max_height}]/b",
+            "--merge-output-format", "mp4", "-o", str(d / "video.%(ext)s"),
+            "--write-info-json", "--write-subs", "--write-auto-subs",
+            "--sub-langs", "en.*,en", "--sub-format", "vtt", "--no-playlist",
+            "--retries", "3", "--no-warnings",
+        ] + js_runtime_args() + cookie_args(args, "yt-dlp") + [v["url"]]
+        attempts = [ytdlp]
         if platform in ("instagram", "x"):
-            cmd = module_cmd("gallery_dl") + ["-D", str(d), "-f", "video.{extension}",
-                                              "--filter", "extension in ('mp4','mov','webm')",
-                                              "--write-metadata"] + cookie_args(args, "gallery-dl") + [v["url"]]
-        else:
-            cmd = module_cmd("yt_dlp") + [
-                "-f", f"bv*[height<={args.max_height}]+ba/b[height<={args.max_height}]/b",
-                "--merge-output-format", "mp4", "-o", str(d / "video.%(ext)s"),
-                "--write-info-json", "--write-subs", "--write-auto-subs",
-                "--sub-langs", "en.*,en", "--sub-format", "vtt", "--no-playlist",
-                "--retries", "3", "--no-warnings",
-            ] + js_runtime_args() + cookie_args(args, "yt-dlp") + [v["url"]]
-        proc = run(cmd, check=False)
+            # yt-dlp often gets a single public reel or post without a login;
+            # gallery-dl is the fallback (it usually needs cookies).
+            attempts.append(module_cmd("gallery_dl") + [
+                "-D", str(d), "-f", "video.{extension}", "--filter", "extension in ('mp4','mov','webm')",
+                "--write-metadata"] + cookie_args(args, "gallery-dl") + [v["url"]])
+        errors = []
+        for cmd in attempts:
+            proc = run(cmd, check=False)
+            if find_video(d):
+                break
+            errors.append(proc.stderr[-1500:])
         if not find_video(d):
-            log(f"  could not download #{v['rank']}: {proc.stderr.strip().splitlines()[-1:] or ['no message']}")
-            (d / "FAILED.txt").write_text(proc.stderr[-2000:], encoding="utf-8")
+            last = (errors[-1].strip().splitlines() or ["no message"])[-1] if errors else "no message"
+            log(f"  could not download #{v['rank']}: {last}")
+            (d / "FAILED.txt").write_text("\n---\n".join(errors), encoding="utf-8")
         if i < len(ranked["videos"]) - 1:
             time.sleep(args.sleep)  # be gentle: platforms rate-limit and block bursts
 
@@ -701,7 +709,7 @@ def main(argv=None) -> None:
 
     def common_net(sp):
         sp.add_argument("--cookies-from-browser", metavar="BROWSER",
-                        help="firefox, chrome, edge... (Instagram and X need a logged-in browser; on Windows close Chrome first or use firefox)")
+                        help="firefox, chrome, edge... (Instagram and X need a logged-in browser; Chrome on Windows does not work (app-bound encryption): use firefox or --cookies)")
         sp.add_argument("--cookies", metavar="FILE", help="Netscape cookies.txt instead of a browser")
         sp.add_argument("--sleep", type=float, default=4.0, help="seconds between requests (default 4)")
 
